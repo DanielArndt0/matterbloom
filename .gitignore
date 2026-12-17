@@ -12,3 +12,11 @@ build-*/
 *.mbw
 preferences.ini
 imgui.ini
+
+.cache/
+__pycache__/
+*.py[cod]
+CMakeCache.txt
+CMakeFiles/
+cmake-build-*/
+dist/

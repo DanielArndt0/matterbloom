@@ -3,9 +3,8 @@
 #include <algorithm>
 #include <cmath>
 
-struct SimulationTuning
-{
-  float speed = 0.70f;
+struct SimulationTuning {
+  float speed = 1.0f;
   float gravity = 0.70f;
   int physicsHz = 60;
   int maxUpdatesPerFrame = 3;
@@ -15,10 +14,9 @@ struct SimulationTuning
   bool heatGlow = true;
   float lightStrength = 1.0f;
 
-  void sanitize()
-  {
+  void sanitize() {
     if (!std::isfinite(speed))
-      speed = 0.70f;
+      speed = 1.0f;
     if (!std::isfinite(gravity))
       gravity = 0.70f;
     if (!std::isfinite(frameBudgetMs))
@@ -33,28 +31,49 @@ struct SimulationTuning
     fpsLimit = std::clamp(fpsLimit, 30, 144);
     lightStrength = std::clamp(lightStrength, 0.35f, 1.65f);
   }
-  float timeStep() const { return 1.0f / static_cast<float>(physicsHz); }
+  double timeStep() const { return 1.0 / static_cast<double>(physicsHz); }
 };
 
-struct SimulationPacer
-{
+struct SimulationPacer {
   double debt = 0.0;
+  double admitted = 0.0;
+  static constexpr double canonicalStep = 1.0 / 60.0;
 
-  void push(float frameSeconds, const SimulationTuning &settings)
-  {
+  void push(float frameSeconds, const SimulationTuning &settings) {
     if (!std::isfinite(frameSeconds) || frameSeconds <= 0.0f)
       return;
-    const double step = settings.timeStep();
-    debt = std::min(debt + std::min<double>(frameSeconds, 0.10) * settings.speed,
-                    step * settings.maxUpdatesPerFrame * 1.5);
+    if (!std::isfinite(settings.speed) || settings.speed <= 0.0f)
+      return;
+
+    debt += static_cast<double>(frameSeconds) * settings.speed;
   }
-  bool ready(const SimulationTuning &settings) const
-  {
+  bool ready(const SimulationTuning &settings) const {
     return debt + 1e-8 >= static_cast<double>(settings.timeStep());
   }
-  void consume(const SimulationTuning &settings)
-  {
+  void consume(const SimulationTuning &settings) {
+    const double previous = debt;
     debt = std::max(0.0, debt - settings.timeStep());
+    admitted = std::min(debt, std::max(0.0, admitted - (previous - debt)));
   }
-  void reset() { debt = 0.0; }
+  bool readyCanonical(const SimulationTuning &settings) {
+    const double period = settings.timeStep();
+    if (!std::isfinite(period) || period <= 0.0 || !std::isfinite(debt) || debt < 0.0 ||
+        !std::isfinite(admitted) || admitted < 0.0)
+      return false;
+    admitted = std::min(admitted, debt);
+    if (admitted + 1e-8 < canonicalStep) {
+      const double available = std::floor((debt - admitted + 1e-8) / period);
+      const double needed = std::max(1.0, std::ceil((canonicalStep - admitted - 1e-8) / period));
+      if (available > 0.0)
+        admitted = std::min(debt, admitted + std::min(available, needed) * period);
+    }
+    return admitted + 1e-8 >= canonicalStep && debt >= canonicalStep;
+  }
+  void consumeCanonical() {
+    if (admitted + 1e-8 < canonicalStep || debt < canonicalStep)
+      return;
+    debt = std::max(0.0, debt - canonicalStep);
+    admitted = std::min(debt, std::max(0.0, admitted - canonicalStep));
+  }
+  void reset() { debt = admitted = 0.0; }
 };

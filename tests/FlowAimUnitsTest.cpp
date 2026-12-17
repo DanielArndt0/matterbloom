@@ -8,8 +8,7 @@
 #include <fstream>
 #include <iostream>
 
-int main()
-{
+int main() {
   std::srand(20261027);
   auto &db = MaterialDB::getInstance();
   db.loadMaterials("");
@@ -34,7 +33,8 @@ int main()
   world.dayNightEnabled = true;
   world.dayLengthSeconds = 180.0f;
   world.update(1.0f / 60.0f);
-  assert(world.getClockHour() > frozenHour);
+  assert(std::abs(world.getClockHour() - frozenHour) < 0.001f);
+  assert(!world.dayNightEnabled);
 
   const int water = db.getId("Water");
   const int oil = db.getId("Oil");
@@ -42,6 +42,15 @@ int main()
   const int rock = db.getId("Stone");
 
   world.clear();
+  for (int x = 27; x <= 42; ++x) {
+    world.setParticle(x, 48, rock);
+    world.getParticleRef(x, 48).anchored = true;
+  }
+  for (int y = 34; y < 48; ++y)
+    for (int x : {27, 42}) {
+      world.setParticle(x, y, rock);
+      world.getParticleRef(x, y).anchored = true;
+    }
   for (int y = 35; y < 48; ++y)
     for (int x = 28; x < 42; ++x)
       world.setParticle(x, y, resin);
@@ -50,9 +59,10 @@ int main()
   bool observedLiquidPressure = false;
   for (int y = 25; y < 80; ++y)
     for (int x = 18; x < 60; ++x)
-      observedLiquidPressure |= world.getParticle(x, y).matId == resin &&
-                                world.getPressure(x, y) > 0.001f;
+      observedLiquidPressure |=
+          world.getParticle(x, y).matId == resin && world.getPressure(x, y) > 0.001f;
   assert(observedLiquidPressure);
+  assert(world.getPressure(34, 46) > world.getPressure(34, 36));
 
   world.clear();
   for (int x = 8; x < 120; ++x)
@@ -76,12 +86,11 @@ int main()
   bool hasImpulse = false;
   for (int y = 36; y < 46; ++y)
     for (int x = 45; x < 57; ++x)
-      hasImpulse |= world.getParticle(x, y).matId == rock &&
-                    world.getParticle(x, y).velocityX > 1.0f;
+      hasImpulse |=
+          world.getParticle(x, y).matId == rock && world.getParticle(x, y).velocityX > 1.0f;
   assert(hasImpulse);
   world.clear();
-  assert(world.applyForce(60, 40, 9.0f, 3.0f, World::ForceMode::Jet,
-                          1.0f, 0.0f, oil, true) > 0);
+  assert(world.applyForce(60, 40, 9.0f, 3.0f, World::ForceMode::Jet, 1.0f, 0.0f, oil, true) > 0);
   bool firedOil = false;
   for (int y = 30; y < 55; ++y)
     for (int x = 50; x < 85; ++x)
@@ -93,7 +102,7 @@ int main()
   world.setParticle(100, 15, water);
   world.applyForce(100, 15, 2.0f, 0.9f, World::ForceMode::Launch, -1.0f, 0.0f);
   const auto before = world.getParticle(100, 15);
-  const auto filename = testTempFile("matterbloom-010-flow.mbw");
+  const auto filename = testTempFile("motherbloom-010-flow.mbw");
   assert(world.save(filename));
   World restored(64, 64);
   assert(restored.load(filename));
@@ -103,6 +112,6 @@ int main()
   std::ifstream file(filename, std::ios::binary);
   char signature[8];
   file.read(signature, sizeof(signature));
-  assert(std::string(signature, signature + 8) == "MBWORLD9");
-  std::cout << "Matterbloom fluid, tools, clock, units, and saves passed\n";
+  assert(std::string(signature, signature + 8) == "MBWRLD15");
+  std::cout << "Laboratory fluids, tools, fixed lighting, units, and saves passed\n";
 }

@@ -58,7 +58,9 @@ jobs:
           New-Item -ItemType Directory -Path $destino -Force | Out-Null
           Copy-Item $executavel $destino
           Copy-Item "materials.json", "reactions.json", "README.md" $destino
+          Copy-Item (Join-Path $origem "BOX2D-LICENSE.txt") $destino
           Copy-Item "assets" (Join-Path $destino "assets") -Recurse
+          Copy-Item "docs" (Join-Path $destino "docs") -Recurse
 
           Get-ChildItem $origem -Filter "*.dll" -File | Copy-Item -Destination $destino
 
