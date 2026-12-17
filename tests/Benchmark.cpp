@@ -5,8 +5,7 @@
 #include <iomanip>
 #include <iostream>
 
-int main(int argc, char **argv)
-{
+int main(int argc, char **argv) {
   std::srand(12345);
   auto &db = MaterialDB::getInstance();
   db.loadMaterials("");
@@ -24,11 +23,9 @@ int main(int argc, char **argv)
   const auto start = std::chrono::steady_clock::now();
   for (int i = 0; i < steps; ++i)
     world.update(1.0f / 60.0f);
-  const auto milliseconds = std::chrono::duration<double, std::milli>(
-                                std::chrono::steady_clock::now() - start)
-                                .count();
-  std::cout << std::fixed << std::setprecision(3)
-            << "world=" << width << "x" << height
+  const auto milliseconds =
+      std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
+  std::cout << std::fixed << std::setprecision(3) << "world=" << width << "x" << height
             << " steps=" << steps << " total_ms=" << milliseconds
             << " ms_per_tick=" << milliseconds / steps
             << " particles=" << world.getStats().particles << '\n';
@@ -39,10 +36,9 @@ int main(int argc, char **argv)
   const auto renderStart = std::chrono::steady_clock::now();
   for (int i = 0; i < frames; ++i)
     world.render(window);
-  const auto renderMilliseconds = std::chrono::duration<double, std::milli>(
-                                      std::chrono::steady_clock::now() - renderStart)
-                                      .count();
-  std::cout << "frames=" << frames
-            << " graphics_cpu_ms_per_frame=" << renderMilliseconds / frames
+  const auto renderMilliseconds =
+      std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - renderStart)
+          .count();
+  std::cout << "frames=" << frames << " graphics_cpu_ms_per_frame=" << renderMilliseconds / frames
             << '\n';
 }
