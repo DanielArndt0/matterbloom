@@ -126,7 +126,10 @@ if(WIN32)
     add_library(matterbloom-icon OBJECT "${CMAKE_CURRENT_BINARY_DIR}/AppIcon.rc")
     set_property(SOURCE "${CMAKE_CURRENT_BINARY_DIR}/AppIcon.rc" PROPERTY OBJECT_DEPENDS "${MATTERBLOOM_APP_ICON}")
     target_sources(Matterbloom PRIVATE $<TARGET_OBJECTS:matterbloom-icon>)
-    target_link_libraries(Matterbloom PRIVATE comdlg32)
+    # The Windows SDK provides OpenGL 1.1, but not GL/glext.h.
+    # Use the pinned Khronos extension headers for this target only.
+    target_include_directories(Matterbloom PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/vendor/khronos/include")
+    target_link_libraries(Matterbloom PRIVATE comdlg32 opengl32)
 endif()
 
 add_custom_command(TARGET Matterbloom POST_BUILD

@@ -28,13 +28,17 @@ double milliseconds(Clock::time_point a, Clock::time_point b) {
   X(PFNGLCREATEPROGRAMPROC, glCreateProgram)                                                     \
   X(PFNGLATTACHSHADERPROC, glAttachShader)                                                       \
   X(PFNGLLINKPROGRAMPROC, glLinkProgram)                                                         \
+  X(PFNGLGETPROGRAMIVPROC, glGetProgramiv)                                                       \
+  X(PFNGLGETPROGRAMINFOLOGPROC, glGetProgramInfoLog)                                             \
   X(PFNGLDELETEPROGRAMPROC, glDeleteProgram)                                                     \
   X(PFNGLUSEPROGRAMPROC, glUseProgram)                                                           \
   X(PFNGLGETUNIFORMLOCATIONPROC, glGetUniformLocation)                                           \
+  X(PFNGLUNIFORM1UIPROC, glUniform1ui)                                                           \
   X(PFNGLGENBUFFERSPROC, glGenBuffers)                                                           \
   X(PFNGLDELETEBUFFERSPROC, glDeleteBuffers)                                                     \
   X(PFNGLBINDBUFFERPROC, glBindBuffer)                                                           \
   X(PFNGLBUFFERDATAPROC, glBufferData)                                                           \
+  X(PFNGLBUFFERSUBDATAPROC, glBufferSubData)                                                     \
   X(PFNGLBINDBUFFERBASEPROC, glBindBufferBase)                                                   \
   X(PFNGLGETBUFFERSUBDATAPROC, glGetBufferSubData)                                               \
   X(PFNGLDISPATCHCOMPUTEPROC, glDispatchCompute)                                                 \
